@@ -19,7 +19,10 @@ pub fn enum_ref(input: DeriveInput) -> TokenStream2 {
 fn enum_ref_impl(input: DeriveInput) -> Result<TokenStream2> {
     let data = extract_enum(&input)?;
     let ident = &input.ident;
-    let repr = repr_attr(&input);
+    let Attrs { repr, helper }= attrs(&input, Mutability::Ref);
+    let derives = if let Some(helper) = helper {
+        make_derives(helper)?
+    } else { quote!() };
     let ref_ident = format_ident!("{}Ref", ident);
     let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
     let (ref_generics, ref_lifetime) = make_ref_generics(&input.generics);
@@ -28,7 +31,7 @@ fn enum_ref_impl(input: DeriveInput) -> Result<TokenStream2> {
     let arms = data.variants.iter().map(make_arm);
     Ok(quote! {
         const _: () = {
-            #[derive(::core::fmt::Debug)]
+            #derives
             #repr
             pub enum #ref_ident #impl_ref_generics {
                 #( #variants ),*
@@ -74,7 +77,10 @@ pub fn enum_mut(input: DeriveInput) -> TokenStream2 {
 fn enum_mut_impl(input: DeriveInput) -> Result<TokenStream2> {
     let data = extract_enum(&input)?;
     let ident = &input.ident;
-    let repr = repr_attr(&input);
+    let Attrs { repr, helper }= attrs(&input, Mutability::Mut);
+    let derives = if let Some(helper) = helper {
+        make_derives(helper)?
+    } else { quote!() };
     let mut_ident = format_ident!("{}Mut", ident);
     let (impl_generics, type_generics, where_clause) = input.generics.split_for_impl();
     let (ref_generics, ref_lifetime) = make_ref_generics(&input.generics);
@@ -83,7 +89,7 @@ fn enum_mut_impl(input: DeriveInput) -> Result<TokenStream2> {
     let arms = data.variants.iter().map(make_arm);
     Ok(quote! {
         const _: () = {
-            #[derive(::core::fmt::Debug)]
+            #derives
             #repr
             pub enum #mut_ident #impl_ref_generics {
                 #( #variants ),*
@@ -142,7 +148,7 @@ fn make_mut(variant: &syn::Variant) -> syn::Variant {
 }
 
 #[derive(Debug, Clone, Copy)]
-enum Mutability {
+pub enum Mutability {
     Ref,
     Mut,
 }
@@ -176,12 +182,36 @@ fn make_ref_variant(variant: &syn::Variant, mutable: Mutability) -> syn::Variant
     }
 }
 
-fn repr_attr(input: &DeriveInput) -> Option<syn::Attribute> {
-    input
-        .attrs
-        .iter()
-        .cloned()
-        .find(AttributeExt::is_repr_attribute)
+// Attributes placed before the enum that we care about
+struct Attrs {
+    repr: Option<syn::Attribute>,
+    helper: Option<syn::Attribute>,
+}
+
+fn attrs(input: &DeriveInput, mutable: Mutability) -> Attrs {
+    let mut attrs = Attrs { repr: None, helper: None };
+    let mut attrs_found = 0;
+    for attr in &input.attrs {
+        if attrs.repr.is_none() && attr.is_repr_attribute() {
+            attrs.repr = Some(attr.clone());
+            attrs_found += 1;
+        }
+        if attrs.helper.is_none() && attr.is_helper_attribute(mutable) {
+            attrs.helper = Some(attr.clone());
+            attrs_found += 1;
+        }
+        if attrs_found == 2 { break }
+    }
+    attrs
+}
+
+fn make_derives(mut enum_ref: syn::Attribute) -> Result<TokenStream2> {
+    let span = enum_ref.span();
+    let syn::Meta::List(meta_list) = &mut enum_ref.meta else {
+        bail_spanned!(enum_ref, "expected list of traits to derive")
+    };
+    let traits = &meta_list.tokens;
+    Ok(quote_spanned!(span=> #[derive(#traits)]))
 }
 
 fn make_arm(variant: &syn::Variant) -> TokenStream2 {

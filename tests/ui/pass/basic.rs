@@ -1,6 +1,10 @@
+use std::fmt::Debug;
+
 use enum_ref::{EnumRef, EnumMut};
 
 #[derive(Clone, EnumRef, EnumMut)]
+#[enum_ref(Debug)]
+#[enum_mut(PartialEq)]
 #[repr(u8)]
 enum Test {
     A,
@@ -17,6 +21,8 @@ type TestMut<'a> = <Test as EnumMut>::Mut<'a>;
 
 fn test_ref(test: &Test) {
     let tref = <Test as EnumRef>::as_ref(test);
+    fn test_derive(_:&impl Debug) {}
+    test_derive(&tref);
     match (test, tref) {
         (Test::A, TestRef::A) |
         (Test::B, TestRef::B) => {},
@@ -48,6 +54,8 @@ fn test_mut(test: &Test) {
     let mut test0 = test.clone();
     let mut test1 = test.clone();
     let tmut = <Test as EnumMut>::as_mut(&mut test1);
+    fn test_derive(_:&impl PartialEq) {}
+    test_derive(&tmut);
     match (&mut test0, tmut) {
         (Test::A, TestMut::A) |
         (Test::B, TestMut::B) => {},

@@ -11,8 +11,11 @@ mod utils;
 /// This generates a new `enum` that mirrors all variants of the
 /// original `enum` type but wraps all variant field in a shared
 /// reference.
-/// Furthermore it implement the [`EnumRef`] trait for the original
+/// Furthermore it implements the [`EnumRef`] trait for the original
 /// `enum` in order to make the generated `enum` accessible.
+///
+/// Pass the `enum_ref` attribute a list of derive macros to derive
+/// those traits for the generated type.
 ///
 /// # Example
 ///
@@ -20,6 +23,7 @@ mod utils;
 /// use enum_ref::EnumRef;
 ///
 /// #[derive(EnumRef)]
+/// #[enum_ref(Debug)] // derives Debug for TestRef
 /// #[repr(u8)] // Rust requires this for `B = 42`
 /// enum Test {
 ///     A,
@@ -56,7 +60,7 @@ mod utils;
 /// # }
 /// #
 /// const _: () = {
-///     #[derive(::core::fmt::Debug)]
+///     #[derive(Debug)]
 ///     #[repr(u8)]
 ///     pub enum TestRef<'__enum_ref_lt> {
 ///         A,
@@ -90,7 +94,7 @@ mod utils;
 ///     }
 /// };
 /// ```
-#[proc_macro_derive(EnumRef)]
+#[proc_macro_derive(EnumRef, attributes(enum_ref))]
 pub fn enum_ref(input: TokenStream) -> TokenStream {
     derive::enum_ref(parse_macro_input!(input as DeriveInput)).into()
 }
@@ -100,8 +104,11 @@ pub fn enum_ref(input: TokenStream) -> TokenStream {
 /// This generates a new `enum` that mirrors all variants of the
 /// original `enum` type but wraps all variant field in an exclusive
 /// reference.
-/// Furthermore it implement the [`EnumMut`] trait for the original
+/// Furthermore it implements the [`EnumMut`] trait for the original
 /// `enum` in order to make the generated `enum` accessible.
+///
+/// Pass the `enum_mut` attribute a list of derive macros to derive
+/// those traits for the generated type.
 ///
 /// # Example
 ///
@@ -110,6 +117,7 @@ pub fn enum_ref(input: TokenStream) -> TokenStream {
 ///
 /// # #[derive(Clone)]
 /// #[derive(EnumMut)]
+/// #[enum_ref(Debug)] // derives Debug for TestMut
 /// #[repr(u8)] // Rust requires this for `B = 42`
 /// enum Test {
 ///     A,
@@ -147,7 +155,7 @@ pub fn enum_ref(input: TokenStream) -> TokenStream {
 /// # }
 /// #
 /// const _: () = {
-///     #[derive(::core::fmt::Debug)]
+///     #[derive(Debug)]
 ///     #[repr(u8)]
 ///     pub enum TestMut<'__enum_ref_lt> {
 ///         A,
@@ -181,7 +189,7 @@ pub fn enum_ref(input: TokenStream) -> TokenStream {
 ///     }
 /// };
 /// ```
-#[proc_macro_derive(EnumMut)]
+#[proc_macro_derive(EnumMut, attributes(enum_mut))]
 pub fn enum_mut(input: TokenStream) -> TokenStream {
     derive::enum_mut(parse_macro_input!(input as DeriveInput)).into()
 }
