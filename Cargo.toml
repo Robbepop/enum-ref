@@ -1,6 +1,6 @@
 [package]
 name = "enum-ref"
-version = "0.1.0"
+version = "0.2.0"
 documentation = "https://docs.rs/enum-ref/"
 description = "Proc. macro for generating enum discriminant types."
 authors.workspace = true

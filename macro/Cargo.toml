@@ -1,6 +1,6 @@
 [package]
 name = "enum-ref-macro"
-version = "0.1.0"
+version = "0.2.0"
 documentation = "https://docs.rs/enum-ref-macro/"
 description = "Proc. macro implementation for the `enum-ref` crate."
 authors.workspace = true
