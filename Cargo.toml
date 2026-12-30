@@ -1,6 +1,6 @@
 [package]
 name = "enum-ref"
-version = "0.1.0"
+version = "0.2.0"
 documentation = "https://docs.rs/enum-ref/"
 description = "Proc. macro for generating enum discriminant types."
 authors.workspace = true
@@ -21,7 +21,7 @@ keywords = ["enum", "wrapper", "ref", "reference"]
 categories = ["data-structures", "no-std"]
 
 [dependencies]
-enum-ref-macro = { version = "0.1.0", path = "macro" }
+enum-ref-macro = { version = "0.2.0", path = "macro" }
 
 [dev-dependencies]
 trybuild = { version = "1.0.60", features = ["diff"] }
